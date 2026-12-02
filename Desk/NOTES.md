@@ -6,16 +6,89 @@ These are my runs from 2026-12-02 on the `gpt-6-2-sol` deployment.
 
 ## Challenge 01: Desk client
 
-`python challenge_01.py ask "What is my name?"`
+```
+(.venv) dhivya@DESKTOP-FKQHLKF:~/challenges/Desk$ python challenge_01.py ask "My name is Ravi"
+
+Sending request to Desk... (Attempt 1)
+
+Desk:
+Hi Ravi! I’m Desk. How can I help you today?
+
+---------------------------------------------
+USAGE SUMMARY
+---------------------------------------------
+Input tokens  : 105
+Output tokens : 18
+Latency       : 2.96 seconds
+Estimated cost: Not configured
+---------------------------------------------
+```
 
 ```
-Desk:
-I don't know your name yet. What should I call you?
+(.venv) dhivya@DESKTOP-FKQHLKF:~/challenges/Desk$ python challenge_01.py ask "what is my name"
 
-Input tokens  : 106
-Output tokens : 18
-Latency       : 4.03 seconds
+Sending request to Desk... (Attempt 1)
+
+Desk:
+I don’t know your name—you haven’t shared it in this chat.
+
+---------------------------------------------
+USAGE SUMMARY
+---------------------------------------------
+Input tokens  : 105
+Output tokens : 19
+Latency       : 3.03 seconds
 Estimated cost: Not configured
+---------------------------------------------
+```
+
+```
+(.venv) dhivya@DESKTOP-FKQHLKF:~/challenges/Desk$ python challenge_01.py ask "Explain in detail how a manufacturing company can optimize its supply chain, inventory management, warehouse operations, procurement, customer service, and delivery processes while reducing operational costs and improving customer satisfaction."
+
+Sending request to Desk... (Attempt 1)
+
+Desk:
+Start with a review of recent orders from receipt through delivery. For each late, incomplete, or incorrect order, identify where the problem started, what it cost to resolve, and how it affected the customer. That gives you a basis for deciding what to fix first. No company-specific operating data was provided, so the steps below are a proposed review, not a diagnosis or savings estimate.
+
+| Area | What to review | What to test |
+|---|---|---|
+| **Supply chain** | Compare promised order dates with material availability, production schedules, and shipment dates. Trace repeated delays to the first missed handoff. | Review orders at risk with purchasing, production, and shipping before committing to a revised date. |
+| **Inventory management** | Compare stockouts and excess stock by item. Check whether recorded quantities match physical counts before changing stocking levels. | Adjust replenishment for a small group of items. Track whether shortages decline without tying up more money in inventory. |
+| **Warehouse operations** | Follow orders through receiving, putaway, picking, packing, and staging. Note where work waits or errors create rework. | Test one change, such as moving frequently picked items closer to packing. Measure picking time and order accuracy together. |
+| **Procurement** | Compare suppliers on purchase price, lead-time reliability, defects, and the cost of expediting or replacing shipments. | Address the most frequent supplier issue first. Judge any change by total cost and delivery reliability, not unit price alone. |
+| **Customer service** | Group inquiries by reason, such as order status, delays, or incorrect shipments. Identify which problems cause customers to contact you more than once. | Notify customers when a promised date is at risk. Give them a revised date if it’s confirmed, or tell them when to expect the next update. |
+| **Delivery** | Compare freight costs, on-time delivery, damage, and reshipments by carrier or route. Separate orders that left the warehouse late from orders delayed in transit. | Test a carrier, pickup schedule, or shipment consolidation change on a limited set of orders without changing the customer’s delivery promise. |
+
+**Measure cost and service together.** Pilot the change that addresses the largest recurring problem you can verify. Compare the results with a baseline using cost per order, on-time and complete delivery, order accuracy, and repeat customer contacts. A lower freight bill isn’t a net saving if it leads to more late deliveries, reshipments, or support work.
+
+To make this company-specific, start with recent order records that include promised and actual delivery dates, stockouts, purchasing and freight costs, warehouse errors, and customer inquiry reasons. Those records can help distinguish the source of a problem from the department that ultimately has to resolve it.
+
+---------------------------------------------
+USAGE SUMMARY
+---------------------------------------------
+Input tokens  : 137
+Output tokens : 669
+Latency       : 10.00 seconds
+Estimated cost: Not configured
+---------------------------------------------
+```
+
+```
+(.venv) dhivya@DESKTOP-FKQHLKF:~/challenges/Desk$ python challenge_01.py ask "What is Meridian's return window for opened items?"
+
+Sending request to Desk... (Attempt 1)
+
+Desk:
+I don’t know Meridian’s return window for opened items. If you share the return policy or the terms on your receipt, I can help check whether your item is eligible and when it needs to be returned.
+
+---------------------------------------------
+USAGE SUMMARY
+---------------------------------------------
+Input tokens  : 111
+Output tokens : 46
+Latency       : 3.57 seconds
+Estimated cost: Not configured
+---------------------------------------------
 ```
 
 ---
