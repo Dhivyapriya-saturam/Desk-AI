@@ -1,0 +1,7 @@
+From: manager@apexindustrial.example
+To: orders@mainspringsupply.example
+Subject: UNACCEPTABLE - MS-10055
+
+Order MS-10055 arrived with a damaged box and one item looks cracked. This is the second time. I want a replacement or credit today.
+
+Tom Reyes

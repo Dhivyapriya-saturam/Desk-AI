@@ -1,0 +1,8 @@
+From: ap@northgate.example
+To: orders@mainspringsupply.example
+Subject: Where is MS-10158?
+
+Hello, can you tell me the status of order MS-10158? We need to schedule receiving.
+
+Regards,
+Priya

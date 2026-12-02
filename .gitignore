@@ -1,0 +1,18 @@
+# secrets and environment
+.env
+.venv/
+__pycache__/
+*.pyc
+
+# editor
+.vscode/
+
+# generated: vector DBs (rebuild with `ingest`)
+Desk/.desk_db/
+Desk/.desk_db5/
+
+# generated: run outputs, drafts, traces, chat sessions
+Desk/output/
+Desk/outbox/
+Desk/sessions/
+Desk/extracted_emails.json

@@ -1,0 +1,5 @@
+From: sue@pioneerfarms.example
+To: orders@mainspringsupply.example
+Subject: pump died
+
+The pump from order MS-10210 quit after 14 months. Is it covered? Also need a replacement hose, 20 foot, the black chemical resistant kind, not sure of the part number.

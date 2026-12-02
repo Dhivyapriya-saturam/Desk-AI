@@ -1,0 +1,122 @@
+[
+  {
+    "file": "email_01.txt",
+    "intent_tag": "status"
+  },
+  {
+    "file": "email_02.txt",
+    "intent_tag": "status"
+  },
+  {
+    "file": "email_03.txt",
+    "intent_tag": "status"
+  },
+  {
+    "file": "email_04.txt",
+    "intent_tag": "order_request"
+  },
+  {
+    "file": "email_05.txt",
+    "intent_tag": "order_request"
+  },
+  {
+    "file": "email_06.txt",
+    "intent_tag": "return"
+  },
+  {
+    "file": "email_07.txt",
+    "intent_tag": "status"
+  },
+  {
+    "file": "email_08.txt",
+    "intent_tag": "return"
+  },
+  {
+    "file": "email_09.txt",
+    "intent_tag": "return"
+  },
+  {
+    "file": "email_10.txt",
+    "intent_tag": "complaint"
+  },
+  {
+    "file": "email_11.txt",
+    "intent_tag": "messy"
+  },
+  {
+    "file": "email_12.txt",
+    "intent_tag": "complaint"
+  },
+  {
+    "file": "email_13.txt",
+    "intent_tag": "complaint"
+  },
+  {
+    "file": "email_14.txt",
+    "intent_tag": "status"
+  },
+  {
+    "file": "email_15.txt",
+    "intent_tag": "messy"
+  },
+  {
+    "file": "email_16.txt",
+    "intent_tag": "policy"
+  },
+  {
+    "file": "email_17.txt",
+    "intent_tag": "messy"
+  },
+  {
+    "file": "email_18.txt",
+    "intent_tag": "messy"
+  },
+  {
+    "file": "email_19.txt",
+    "intent_tag": "messy"
+  },
+  {
+    "file": "email_20.txt",
+    "intent_tag": "messy"
+  },
+  {
+    "file": "email_21.txt",
+    "intent_tag": "order_request"
+  },
+  {
+    "file": "email_22.txt",
+    "intent_tag": "policy"
+  },
+  {
+    "file": "email_23.txt",
+    "intent_tag": "return"
+  },
+  {
+    "file": "email_24.txt",
+    "intent_tag": "order_request"
+  },
+  {
+    "file": "email_25.txt",
+    "intent_tag": "messy"
+  },
+  {
+    "file": "email_26.txt",
+    "intent_tag": "order_request"
+  },
+  {
+    "file": "email_27.txt",
+    "intent_tag": "order_request"
+  },
+  {
+    "file": "email_28.txt",
+    "intent_tag": "status"
+  },
+  {
+    "file": "email_29.txt",
+    "intent_tag": "complaint"
+  },
+  {
+    "file": "email_30.txt",
+    "intent_tag": "messy"
+  }
+]

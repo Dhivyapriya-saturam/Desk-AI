@@ -1,0 +1,10 @@
+From: buyer@harborplumbing.example
+To: orders@mainspringsupply.example
+Subject: Order request
+
+Hi,
+
+Please place an order for 5 x MS-VLV1232 and 4 x MS-FLT0988. Ship to our usual address. Net 30 please.
+
+Thanks,
+Dana

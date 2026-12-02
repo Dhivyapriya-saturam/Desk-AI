@@ -1,0 +1,7 @@
+From: ops@bluebridge.example
+To: orders@mainspringsupply.example
+Subject: Return for MS-10038
+
+We received order MS-10038 and want to return part of it, it was the wrong size. How long do we have, and is there a restocking fee?
+
+- Marcus

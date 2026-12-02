@@ -1,0 +1,7 @@
+From: buyer@summithvac.example
+To: orders@mainspringsupply.example
+Subject: Bulk discount?
+
+If I order $6,000 of valves and fittings, what discount do we get? Do fasteners count?
+
+Jon

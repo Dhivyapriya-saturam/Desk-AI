@@ -1,0 +1,5 @@
+From: info@keystone.example
+To: orders@mainspringsupply.example
+Subject: lots of questions
+
+1) status of MS-10077 2) can I return opened gasket kits 3) do you ship hazmat via DHL 4) price for 200 M8 bolts?

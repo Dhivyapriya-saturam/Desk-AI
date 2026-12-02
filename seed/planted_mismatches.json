@@ -1,0 +1,92 @@
+[
+  {
+    "order_id": "MS-10431",
+    "sku": "MS-FIT0093",
+    "qty": 25,
+    "catalog_price": 3.84,
+    "charged_price": 3.46,
+    "kind": "undercharged_10pct",
+    "delta_total": -9.5
+  },
+  {
+    "order_id": "MS-10236",
+    "sku": "MS-PMP0310",
+    "qty": 1,
+    "catalog_price": 401.72,
+    "charged_price": 461.98,
+    "kind": "overcharged_15pct",
+    "delta_total": 60.26
+  },
+  {
+    "order_id": "MS-10390",
+    "sku": "MS-FIT0957",
+    "qty": 50,
+    "catalog_price": 2.86,
+    "charged_price": 2.35,
+    "kind": "stale_old_price",
+    "delta_total": -25.5
+  },
+  {
+    "order_id": "MS-10393",
+    "sku": "MS-GSK0500",
+    "qty": 25,
+    "catalog_price": 35.53,
+    "charged_price": 355.3,
+    "kind": "typo_decimal_shift",
+    "delta_total": 7994.25
+  },
+  {
+    "order_id": "MS-10149",
+    "sku": "MS-FST1263",
+    "qty": 1,
+    "catalog_price": 19.43,
+    "charged_price": 14.57,
+    "kind": "undercharged_25pct",
+    "delta_total": -4.86
+  },
+  {
+    "order_id": "MS-10332",
+    "sku": "MS-FIT0668",
+    "qty": 50,
+    "catalog_price": 43.0,
+    "charged_price": 38.7,
+    "kind": "undercharged_10pct",
+    "delta_total": -215.0
+  },
+  {
+    "order_id": "MS-10104",
+    "sku": "MS-PMP0508",
+    "qty": 50,
+    "catalog_price": 1196.33,
+    "charged_price": 1375.78,
+    "kind": "overcharged_15pct",
+    "delta_total": 8972.5
+  },
+  {
+    "order_id": "MS-10091",
+    "sku": "MS-HOS1149",
+    "qty": 100,
+    "catalog_price": 153.68,
+    "charged_price": 126.02,
+    "kind": "stale_old_price",
+    "delta_total": -2766.0
+  },
+  {
+    "order_id": "MS-10284",
+    "sku": "MS-PMP0169",
+    "qty": 10,
+    "catalog_price": 2125.52,
+    "charged_price": 21255.2,
+    "kind": "typo_decimal_shift",
+    "delta_total": 191296.8
+  },
+  {
+    "order_id": "MS-10021",
+    "sku": "MS-VLV0253",
+    "qty": 25,
+    "catalog_price": 40.87,
+    "charged_price": 30.65,
+    "kind": "undercharged_25pct",
+    "delta_total": -255.5
+  }
+]

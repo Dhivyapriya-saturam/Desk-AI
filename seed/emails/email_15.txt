@@ -1,0 +1,5 @@
+From: accounts@greenfield.example
+To: orders@mainspringsupply.example
+Subject: credit terms + order
+
+We want to open a net 30 account. Meanwhile can you quote 50 of MS-FLT0212 and tell me lead time? Our last PO was MS-10342.
