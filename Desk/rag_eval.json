@@ -1,0 +1,22 @@
+[
+  {"question": "How many days do I have to return an item?", "expected": ["01-returns-policy.md", "02-returns-policy-update.md"]},
+  {"question": "What is the restocking fee for a pump?", "expected": ["01-returns-policy.md", "02-returns-policy-update.md"]},
+  {"question": "Can I send back an opened gasket kit?", "expected": ["01-returns-policy.md"]},
+  {"question": "How long is a pump covered if it breaks?", "expected": ["03-warranty.md"]},
+  {"question": "Are fittings under warranty?", "expected": ["03-warranty.md"]},
+  {"question": "Which carrier delivers a 100 lb order?", "expected": ["04-shipping-standard.md"]},
+  {"question": "Is shipping free on large orders?", "expected": ["04-shipping-standard.md"]},
+  {"question": "What time do I need to order by to ship today?", "expected": ["04-shipping-standard.md"]},
+  {"question": "How much does overnight delivery cost?", "expected": ["05-shipping-expedited.md"]},
+  {"question": "Can Class 8 chemicals go by air?", "expected": ["06-hazardous-goods.md"]},
+  {"question": "Is there an extra fee for hazmat?", "expected": ["06-hazardous-goods.md"]},
+  {"question": "Can a lithium battery pump ship with DHL Express?", "expected": ["06-hazardous-goods.md", "05-shipping-expedited.md"]},
+  {"question": "What discount do I get on a $6,000 order?", "expected": ["07-bulk-pricing.md"]},
+  {"question": "Do bolts and screws count toward a volume discount?", "expected": ["07-bulk-pricing.md"]},
+  {"question": "How do I get Net 30 payment terms?", "expected": ["08-credit-terms.md"]},
+  {"question": "What interest is charged on late invoices?", "expected": ["08-credit-terms.md"]},
+  {"question": "What happens if an item is out of stock?", "expected": ["09-backorders.md"]},
+  {"question": "My invoice shows a different price than the website, what happens?", "expected": ["10-pricing-corrections.md"]},
+  {"question": "My shipment arrived broken, what should I do?", "expected": ["11-damaged-freight.md"]},
+  {"question": "Can I cancel an order after it has shipped?", "expected": ["12-order-changes.md"]}
+]
