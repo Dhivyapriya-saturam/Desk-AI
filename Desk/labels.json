@@ -1,0 +1,109 @@
+{
+  "_note": "Hand labels for 15 of the 30 emails, written by applying the OrderRequest field rules in schema.py. Includes all 6 messy emails (11, 15, 17, 18, 19, 20) plus 25 and 30, which are also multi-intent.",
+  "email_01": {
+    "customer": {"name": "Priya", "email": "ap@northgate.example"},
+    "intent": "status", "additional_intents": [], "order_ids": ["MS-10277"],
+    "line_items": [], "requested_date": null, "urgency": "normal"
+  },
+  "email_04": {
+    "customer": {"name": "Dana", "email": "buyer@harborplumbing.example"},
+    "intent": "order", "additional_intents": [], "order_ids": [],
+    "line_items": [
+      {"sku": "MS-FIT1076", "description": null, "quantity": 20, "unit": "each"},
+      {"sku": "MS-VLV0780", "description": null, "quantity": 2, "unit": "each"}
+    ],
+    "requested_date": null, "urgency": "normal"
+  },
+  "email_06": {
+    "customer": {"name": "Marcus", "email": "ops@bluebridge.example"},
+    "intent": "return", "additional_intents": [], "order_ids": ["MS-10496"],
+    "line_items": [], "requested_date": null, "urgency": "normal"
+  },
+  "email_10": {
+    "customer": {"name": "Tom Reyes", "email": "manager@apexindustrial.example"},
+    "intent": "complaint", "additional_intents": [], "order_ids": ["MS-10055"],
+    "line_items": [], "requested_date": null, "urgency": "high"
+  },
+  "email_11": {
+    "customer": {"name": null, "email": "tim@lakeside.example"},
+    "intent": "order", "additional_intents": ["status", "other"], "order_ids": ["MS-10499"],
+    "line_items": [
+      {"sku": "MS-FIT0941", "description": null, "quantity": null, "unit": "each"}
+    ],
+    "requested_date": null, "urgency": "high"
+  },
+  "email_15": {
+    "customer": {"name": null, "email": "accounts@greenfield.example"},
+    "intent": "order", "additional_intents": ["other"], "order_ids": ["MS-10342"],
+    "line_items": [
+      {"sku": "MS-FLT0212", "description": null, "quantity": 50, "unit": "each"}
+    ],
+    "requested_date": null, "urgency": "normal"
+  },
+  "email_16": {
+    "customer": {"name": "Jon", "email": "buyer@summithvac.example"},
+    "intent": "other", "additional_intents": [], "order_ids": [],
+    "line_items": [], "requested_date": null, "urgency": "normal"
+  },
+  "email_17": {
+    "customer": {"name": null, "email": "shop@ironclad.example"},
+    "intent": "complaint", "additional_intents": ["other"], "order_ids": ["MS-10342", "MS-10407"],
+    "line_items": [], "requested_date": null, "urgency": "normal"
+  },
+  "email_18": {
+    "customer": {"name": null, "email": "sue@pioneerfarms.example"},
+    "intent": "complaint", "additional_intents": ["order"], "order_ids": ["MS-10210"],
+    "line_items": [
+      {"sku": null, "description": "replacement hose, 20 foot, black chemical resistant", "quantity": 1, "unit": "each"}
+    ],
+    "requested_date": null, "urgency": "normal"
+  },
+  "email_19": {
+    "customer": {"name": null, "email": "dave@deltamarine.example"},
+    "intent": "order", "additional_intents": [], "order_ids": [],
+    "line_items": [
+      {"sku": null, "description": "1/2 inch stainless coupling", "quantity": 30, "unit": "each"},
+      {"sku": null, "description": "3/4 inch stainless coupling", "quantity": 30, "unit": "each"},
+      {"sku": null, "description": "cartridge filter for saltwater line", "quantity": null, "unit": "each"}
+    ],
+    "requested_date": null, "urgency": "high"
+  },
+  "email_20": {
+    "customer": {"name": null, "email": "joe@maplestreethw.example"},
+    "intent": "order", "additional_intents": ["status"], "order_ids": ["MS-10495"],
+    "line_items": [
+      {"sku": null, "description": "brass ball valve 1-1/2\"", "quantity": 12, "unit": "each"},
+      {"sku": null, "description": "small diaphragm pump", "quantity": null, "unit": "each"}
+    ],
+    "requested_date": null, "urgency": "normal"
+  },
+  "email_22": {
+    "customer": {"name": "Elena", "email": "safety@orionchem.example"},
+    "intent": "other", "additional_intents": [], "order_ids": [],
+    "line_items": [], "requested_date": null, "urgency": "normal"
+  },
+  "email_25": {
+    "customer": {"name": null, "email": "info@keystone.example"},
+    "intent": "return", "additional_intents": ["order", "status", "other"], "order_ids": ["MS-10077"],
+    "line_items": [
+      {"sku": null, "description": "opened gasket kits", "quantity": null, "unit": "each"},
+      {"sku": null, "description": "M8 bolts", "quantity": 200, "unit": "each"}
+    ],
+    "requested_date": null, "urgency": "normal"
+  },
+  "email_29": {
+    "customer": {"name": "Tom Reyes", "email": "manager@apexindustrial.example"},
+    "intent": "complaint", "additional_intents": [], "order_ids": ["MS-10337"],
+    "line_items": [], "requested_date": null, "urgency": "high"
+  },
+  "email_30": {
+    "customer": {"name": null, "email": "karen@redwood.example"},
+    "intent": "return", "additional_intents": ["order"], "order_ids": ["MS-10210"],
+    "line_items": [
+      {"sku": null, "description": "2 inch strainers (wrong ones)", "quantity": null, "unit": "each"},
+      {"sku": null, "description": "2 inch stainless strainer (correct replacement)", "quantity": null, "unit": "each"},
+      {"sku": null, "description": "PVC Diaphragm Pump 1\"", "quantity": null, "unit": "each"}
+    ],
+    "requested_date": null, "urgency": "normal"
+  }
+}
