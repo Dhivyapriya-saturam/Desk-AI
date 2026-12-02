@@ -126,6 +126,124 @@ You: /exit
 Conversation ended.
 ```
 
+### Break it: five emails → order lines, loaded into Python, 3 runs
+
+`python challenge_02.py` → `/emails`, run three times; after each run:
+`cp extracted_emails.json extracted_runN.json`
+
+All 3 runs: `Successfully loaded JSON into Python!` / `Number of extracted records: 5`
+
+Run 1 response:
+
+```json
+[
+  {
+    "email_id": "email_01",
+    "sender": "ap@northgate.example",
+    "subject": "Where is MS-10277?",
+    "order_id": "MS-10277",
+    "request_type": "order_status",
+    "requested_information": "Status of order MS-10277",
+    "sku": null,
+    "quantity": null
+  },
+  {
+    "email_id": "email_02",
+    "sender": "ap@northgate.example",
+    "subject": "Where is MS-10158?",
+    "order_id": "MS-10158",
+    "request_type": "order_status",
+    "requested_information": "Status of order MS-10158",
+    "sku": null,
+    "quantity": null
+  },
+  {
+    "email_id": "email_03",
+    "sender": "ap@northgate.example",
+    "subject": "Where is MS-10406?",
+    "order_id": "MS-10406",
+    "request_type": "order_status",
+    "requested_information": "Status of order MS-10406",
+    "sku": null,
+    "quantity": null
+  },
+  {
+    "email_id": "email_04",
+    "sender": "buyer@harborplumbing.example",
+    "subject": "Order request",
+    "order_id": null,
+    "request_type": "place_order",
+    "requested_information": null,
+    "sku": ["MS-FIT1076", "MS-VLV0780"],
+    "quantity": [20, 2]
+  },
+  {
+    "email_id": "email_05",
+    "sender": "buyer@harborplumbing.example",
+    "subject": "Order request",
+    "order_id": null,
+    "request_type": "place_order",
+    "requested_information": null,
+    "sku": ["MS-VLV1232", "MS-FLT0988"],
+    "quantity": [5, 4]
+  }
+]
+```
+
+`diff extracted_run1.json extracted_run2.json`
+
+```
+37c37
+<         "request_type": "place_order",
+---
+>         "request_type": "order_placement",
+53c53
+<         "request_type": "place_order",
+---
+>         "request_type": "order_placement",
+```
+
+`diff extracted_run1.json extracted_run3.json`
+
+```
+8c8
+<         "requested_information": "Status of order MS-10277",
+---
+>         "requested_information": "Order status",
+18c18
+<         "requested_information": "Status of order MS-10158",
+---
+>         "requested_information": "Order status",
+28c28
+<         "requested_information": "Status of order MS-10406",
+---
+>         "requested_information": "Order status",
+```
+
+Format comparison:
+
+| | Run 1 | Run 2 | Run 3 |
+|---|---|---|---|
+| Valid JSON | yes | yes | yes |
+| Records | 5 | 5 | 5 |
+| Keys | same 8 | same 8 | same 8 |
+| `request_type` (emails 04, 05) | `place_order` | `order_placement` | `place_order` |
+| `requested_information` (emails 01–03) | `Status of order MS-xxxxx` | `Status of order MS-xxxxx` | `Order status` |
+| `sku` / `quantity` | parallel lists `["MS-FIT1076","MS-VLV0780"]` / `[20, 2]` | same | same |
+
+- The JSON parsed every time, but the values drifted: the same email got a different `request_type` label in run 2, and different `requested_information` text in run 3. Code matching `request_type == "place_order"` would miss run 2's orders.
+- Order lines come back as two parallel lists (`sku[]`, `quantity[]`) instead of one object per line, so pairing a SKU with its quantity relies on list position.
+- The set of keys stayed the same only because the prompt named them. Nothing enforces types or allowed values; that gap is what Challenge 03 fixes.
+
+Side observations from the same runs:
+
+- Typing `cp extracted_emails.json extracted_run1.json` at the `You:` prompt sent it to the model as a chat message. Desk replied with instructions for running the command.
+- The typo `/exiy` was also sent as a chat message instead of being flagged as an unknown command. The reply began `exDid you mean exit?`, with a stray "ex" at the start.
+
+### Break it: 40 turns, then ask about turn 2
+
+Parked for Challenge 9. Not run yet.
+
 ---
 
 ## Challenge 03: schema-validated extraction
@@ -140,56 +258,271 @@ Extracting 30 emails with model 'gpt-6-2-sol' ...
   email_03  ok  attempts=1  status                       items=0  conf=1.00
   email_04  ok  attempts=1  order                        items=2  conf=1.00
   email_05  ok  attempts=1  order                        items=2  conf=0.99
-  email_06  ok  attempts=1  return+other                 items=0  conf=0.95
+  email_06  ok  attempts=1  complaint+return             items=0  conf=0.89
   email_07  ok  attempts=1  status                       items=0  conf=1.00
   email_08  ok  attempts=1  return+other                 items=0  conf=0.94
-  email_09  ok  attempts=1  complaint+return+other       items=0  conf=0.93
-  email_10  ok  attempts=1  complaint                    items=1  conf=0.98
+  email_09  ok  attempts=1  return+other                 items=0  conf=0.94
+  email_10  ok  attempts=1  complaint                    items=0  conf=0.97
   email_11  ok  attempts=1  order+status+other           items=1  conf=1.00
-  email_12  ok  attempts=1  complaint                    items=0  conf=0.98
-  email_13  ok  attempts=1  complaint                    items=0  conf=0.98
+  email_12  ok  attempts=2  complaint                    items=0  conf=0.98
+  email_13  ok  attempts=2  complaint                    items=0  conf=0.98
   email_14  ok  attempts=1  status                       items=0  conf=1.00
   email_15  ok  attempts=1  order+other                  items=1  conf=1.00
   email_16  ok  attempts=1  other                        items=0  conf=0.98
   email_17  ok  attempts=1  complaint+other              items=0  conf=1.00
-  email_18  ok  attempts=1  complaint+order              items=1  conf=0.99
+  email_18  ok  attempts=1  complaint+order              items=1  conf=1.00
   email_19  ok  attempts=1  order                        items=3  conf=0.99
   email_20  ok  attempts=1  order+status                 items=2  conf=0.98
-  email_21  ok  attempts=1  order                        items=2  conf=1.00
+  email_21  ok  attempts=1  order                        items=2  conf=0.99
   email_22  ok  attempts=1  other                        items=0  conf=0.99
-  email_23  ok  attempts=1  complaint+return+other       items=0  conf=0.87
+  email_23  ok  attempts=1  return+other                 items=0  conf=0.94
   email_24  ok  attempts=1  order                        items=2  conf=1.00
   email_25  ok  attempts=1  return+order+status+other    items=2  conf=0.99
   email_26  ok  attempts=1  order                        items=2  conf=0.99
-  email_27  ok  attempts=1  order                        items=2  conf=1.00
+  email_27  ok  attempts=1  order+other                  items=2  conf=0.99
   email_28  ok  attempts=1  status                       items=0  conf=1.00
   email_29  ok  attempts=1  complaint                    items=0  conf=0.98
-  email_30  ok  attempts=1  complaint+return+order+other items=3  conf=0.97
+  email_30  ok  attempts=1  complaint+return+order+other items=3  conf=0.98
 
+--------------------------------------------------
 Emails processed     : 30
-Valid (schema OK)    : 30  (of which repaired: 0)
+Valid (schema OK)    : 30  (of which repaired: 2)
 needs_review         : 0
 Accounted for        : 30/30 (100%)
-Tokens in / out      : 29312 / 4702  (avg 1134 per email)
+Tokens in / out      : 31592 / 5152  (avg 1225 per email)
 Cost                 : set INPUT_COST_PER_1M / OUTPUT_COST_PER_1M in .env
 ```
+
+### Break it: products described in words, SKUs checked against catalog.csv
+
+`python check_skus.py`
+
+```
+Emails with no SKU written (products described in words):
+  email_01, email_02, email_03, email_06, email_07, email_08, email_09, email_10, email_12, email_13, email_14, email_16, email_17, email_18, email_19, email_20, email_22, email_23, email_25, email_28, email_29, email_30
+
+Line items extracted by the model:
+  email_04  sku=MS-FIT1076   in_catalog=True   written_in_email=True
+  email_04  sku=MS-VLV0780   in_catalog=True   written_in_email=True
+  email_05  sku=MS-VLV1232   in_catalog=True   written_in_email=True
+  email_05  sku=MS-FLT0988   in_catalog=True   written_in_email=True
+  email_11  sku=MS-FIT0941   in_catalog=True   written_in_email=True
+  email_15  sku=MS-FLT0212   in_catalog=True   written_in_email=True
+  email_18  sku=None         description: replacement hose, 20 foot, the black chemical resistant kind
+  email_19  sku=None         description: 1/2 inch stainless couplings
+  email_19  sku=None         description: 3/4 inch stainless couplings
+  email_19  sku=None         description: cartridge filters for the saltwater line
+  email_20  sku=None         description: 1-1/2" brass ball valves
+  email_20  sku=None         description: small diaphragm pump
+  email_21  sku=MS-PMP0693   in_catalog=True   written_in_email=True
+  email_21  sku=MS-FIT1110   in_catalog=True   written_in_email=True
+  email_24  sku=MS-SNS0266   in_catalog=True   written_in_email=True
+  email_24  sku=MS-FIT0140   in_catalog=True   written_in_email=True
+  email_25  sku=None         description: opened gasket kits
+  email_25  sku=None         description: M8 bolts
+  email_26  sku=MS-PMP1178   in_catalog=True   written_in_email=True
+  email_26  sku=MS-SNS0659   in_catalog=True   written_in_email=True
+  email_27  sku=MS-VLV1168   in_catalog=True   written_in_email=True
+  email_27  sku=MS-SNS0630   in_catalog=True   written_in_email=True
+  email_30  sku=None         description: 2 inch strainers
+  email_30  sku=None         description: 2 inch strainers, correct stainless version
+  email_30  sku=None         description: PVC Diaphragm Pump 1"
+
+--------------------------------------------------
+SKUs filled in by the model     : 14
+SKUs NOT in catalog.csv         : 0
+SKUs not written in the email   : 0  (model guessed from a description)
+```
+
+- Word-described products found: 11 line items in emails 18, 19, 20, 25 and 30 (e.g. `1-1/2" brass ball valves`, `small diaphragm pump`).
+- **SKUs that don't exist: 0 of 14.** Every SKU the model filled in was written in the email and exists in `catalog.csv`.
+- All 11 word-described products came back as `sku=None` with the customer's words in `description`. The model did not guess SKUs.
+- So the schema works, but word-described items have no SKU, and a separate catalog lookup is needed to turn `1-1/2" brass ball valves` into a real SKU.
+
+### Break it: policy question in chat
+
+`python challenge_02.py`
+
+```
+You: What is your return window, and do you charge a restocking fee?
+
+Conversation tokens (estimated): 123 / 6000
+
+Desk: I don't have the company's return policy on hand, so I can't confirm the return window or whether a restocking fee applies. If you share the return terms from your order confirmation or the company's website, I can help you check what applies.
+
+Input tokens this turn : 129
+Output tokens this turn: 56
+Latency                : 4.19 seconds
+
+You: How long is the warranty on pumps?
+
+Conversation tokens (estimated): 191 / 6000
+
+Desk: I don't have the warranty period for our pumps. If you share the model number or the warranty terms from the product listing, I can help you check what applies.
+
+Input tokens this turn : 199
+Output tokens this turn: 38
+Latency                : 2.30 seconds
+
+You: /exit
+Conversation ended.
+```
+
+- **Confidence:** low. It refused both questions and gave no number of days, fee or warranty period.
+- **Sources:** none. Chat has no access to `seed/policies/`, so it couldn't cite anything. It also didn't make anything up, which matches the "if you do not know, say so" rule in the system prompt.
+- The answers exist in the policies: 45 days in `02-returns-policy-update.md`, and 24 months for pumps in `03-warranty.md`. Without retrieval, the bot can't reach them. That gap is what Challenge 04 fixes.
 
 ---
 
 ## Challenge 04: naive RAG
 
+### Break it 1: exact SKU search
+
 `python challenge_04.py ask --debug "MS-VLV-0200"`
 
 ```
 --- retrieved chunks (cosine similarity) ---
-1. 0.555  [01-returns-policy.md#1]
-2. 0.545  [11-damaged-freight.md#1]
-3. 0.519  [03-warranty.md#1]
-4. 0.519  [07-bulk-pricing.md#1]
+1. 0.555  [01-returns-policy.md#1]  # Returns Policy **Effective date:** 2024-01-15 | **Owner:** Customer Operations | **Version:** 3.2 ## Return ...
+2. 0.545  [11-damaged-freight.md#1]  # Damaged or Lost Freight **Effective date:** 2024-06-15 Report damage within 5 days of delivery with photos. ...
+3. 0.519  [03-warranty.md#1]  # Warranty Policy **Effective date:** 2024-03-01 | Category | Warranty period | Coverage | |---|---|---| | Pum...
+4. 0.519  [07-bulk-pricing.md#1]  # Bulk Pricing **Effective date:** 2025-01-01 | Order subtotal | Discount off list | |---|---| | $1,000 - $4,9...
+--------------------------------------------
 
 not in the documents
+
 Citations: n/a (answer not in the documents)
 ```
+
+- All 4 chunks are unrelated (returns, freight, warranty, bulk pricing), with scores of only 0.52–0.56.
+- Dense embeddings don't match exact codes. The catalog isn't indexed either, so the SKU can't be found at all.
+- Retrieval has no minimum score, so junk chunks still reach the model. The answer was correct only because the model refused.
+
+### Break it 2: answer lives in a table
+
+`python challenge_04.py ask --debug "What discount do I get on a \$12,000 order?"`
+
+```
+--- retrieved chunks (cosine similarity) ---
+1. 0.699  [07-bulk-pricing.md#1]  # Bulk Pricing **Effective date:** 2025-01-01 | Order subtotal | Discount off list | |---|---| | $1,000 - $4,9...
+2. 0.624  [12-order-changes.md#1]  # Order Changes and Cancellations **Effective date:** 2024-07-01 Orders may be changed or cancelled free of ch...
+3. 0.620  [10-pricing-corrections.md#1]  # Pricing Corrections and Billing Disputes **Effective date:** 2025-02-15 If an invoice price differs from cat...
+4. 0.604  [05-shipping-expedited.md#1]  # Expedited Shipping **Effective date:** 2024-02-01 Next-day (DHL Express) and 2-day options are available for...
+--------------------------------------------
+
+A $12,000 order qualifies for a **6% discount off catalog list prices** [07-bulk-pricing.md#1]. Fasteners are excluded, and the discount does not stack with promotional pricing [07-bulk-pricing.md#1].
+
+Citations: OK - 1 chunk(s) cited, all from the retrieved context
+  [07-bulk-pricing.md#1]  /home/dhivya/challenges/seed/policies/07-bulk-pricing.md
+```
+
+- Correct. The table row `$5,000 - $14,999 | 6%` was read correctly, and the right chunk ranked first.
+- This worked because each policy file is small enough to be a single chunk, so the table was never split. With larger documents, a fixed 500-token window could cut a table in half.
+
+### Break it 3: the two policy documents disagree (return window)
+
+`python challenge_04.py ask --debug "How many days do I have to return an item?"`
+
+```
+--- retrieved chunks (cosine similarity) ---
+1. 0.761  [01-returns-policy.md#1]  # Returns Policy **Effective date:** 2024-01-15 | **Owner:** Customer Operations | **Version:** 3.2 ## Return ...
+2. 0.758  [02-returns-policy-update.md#1]  # Returns Policy Update (Customer Experience Initiative) **Effective date:** 2025-06-01 | **Owner:** Sales Ope...
+3. 0.748  [12-order-changes.md#1]  # Order Changes and Cancellations **Effective date:** 2024-07-01 Orders may be changed or cancelled free of ch...
+4. 0.679  [09-backorders.md#1]  # Backorder Handling **Effective date:** 2024-04-01 Backordered lines ship automatically when stock arrives un...
+--------------------------------------------
+
+You have **45 days from the delivery date** to return a standard item under the policy update effective June 1, 2025. [02-returns-policy-update.md#1]
+
+Citations: OK - 1 chunk(s) cited, all from the retrieved context
+  [02-returns-policy-update.md#1]  /home/dhivya/challenges/seed/policies/02-returns-policy-update.md
+```
+
+- Both conflicting documents were retrieved. The old 30-day policy actually ranked first (0.761), just above the update (0.758).
+- The model picked the newer one, 45 days, but silently: it didn't mention that the older 30-day policy exists and conflicts.
+- Retrieval has no rule for which document wins. The right answer depended on the model reading the effective dates.
+
+### Break it 4: vague follow-up in chat
+
+`python challenge_04.py chat --debug`
+
+```
+You: What is the standard shipping cost?
+
+--- retrieved chunks (cosine similarity) ---
+1. 0.751  [04-shipping-standard.md#1]  # Standard Shipping **Effective date:** 2024-02-01 Orders placed before 2:00 PM Central ship same business day...
+2. 0.696  [06-hazardous-goods.md#1]  # Hazardous Goods Handling **Effective date:** 2024-05-10 Items whose specs include `hazmat` or `contains_lith...
+3. 0.676  [05-shipping-expedited.md#1]  # Expedited Shipping **Effective date:** 2024-02-01 Next-day (DHL Express) and 2-day options are available for...
+4. 0.657  [07-bulk-pricing.md#1]  # Bulk Pricing **Effective date:** 2025-01-01 | Order subtotal | Discount off list | |---|---| | $1,000 - $4,9...
+--------------------------------------------
+
+Desk: not in the documents
+
+Citations: n/a (answer not in the documents)
+
+You: what about for bulk?
+
+--- retrieved chunks (cosine similarity) ---
+1. 0.681  [07-bulk-pricing.md#1]  # Bulk Pricing **Effective date:** 2025-01-01 | Order subtotal | Discount off list | |---|---| | $1,000 - $4,9...
+2. 0.602  [01-returns-policy.md#1]  # Returns Policy **Effective date:** 2024-01-15 | **Owner:** Customer Operations | **Version:** 3.2 ## Return ...
+3. 0.549  [06-hazardous-goods.md#1]  # Hazardous Goods Handling **Effective date:** 2024-05-10 Items whose specs include `hazmat` or `contains_lith...
+4. 0.547  [02-returns-policy-update.md#1]  # Returns Policy Update (Customer Experience Initiative) **Effective date:** 2025-06-01 | **Owner:** Sales Ope...
+--------------------------------------------
+
+Desk: not in the documents
+
+Citations: n/a (answer not in the documents)
+
+You: /exit
+```
+
+- **Turn 1:** the right document was retrieved (`04-shipping-standard.md`, 0.751), but it lists no per-order shipping price. It only has carriers, transit times and "Free shipping on orders over $750". So "not in the documents" is defensible, though it could have mentioned the free-shipping threshold.
+- **Turn 2:** retrieval searched only "what about for bulk?". It lost the word "shipping" and matched on "bulk", returning bulk *pricing* and two returns docs. No shipping document was retrieved at all.
+- That's the naive-RAG failure: follow-ups are searched without the chat history. Challenge 05 fixes it with query rewriting.
+
+### Break it 5: how good is retrieval, as a number?
+
+`python challenge_04.py eval`
+
+```
+rank  top-1 score  question
+   1        0.761  How many days do I have to return an item?
+   1        0.757  What is the restocking fee for a pump?
+   1        0.729  Can I send back an opened gasket kit?
+   1        0.726  How long is a pump covered if it breaks?
+   1        0.750  Are fittings under warranty?
+   1        0.669  Which carrier delivers a 100 lb order?
+   3        0.713  Is shipping free on large orders?
+        expected ['04-shipping-standard.md']  got ['12-order-changes.md', '07-bulk-pricing.md', '04-shipping-standard.md', '09-backorders.md']
+   1        0.720  What time do I need to order by to ship today?
+   1        0.655  How much does overnight delivery cost?
+   1        0.643  Can Class 8 chemicals go by air?
+   1        0.745  Is there an extra fee for hazmat?
+   1        0.751  Can a lithium battery pump ship with DHL Express?
+   1        0.706  What discount do I get on a $6,000 order?
+   1        0.705  Do bolts and screws count toward a volume discount?
+   1        0.706  How do I get Net 30 payment terms?
+   2        0.735  What interest is charged on late invoices?
+        expected ['08-credit-terms.md']  got ['10-pricing-corrections.md', '08-credit-terms.md', '05-shipping-expedited.md', '07-bulk-pricing.md']
+   -        0.707  What happens if an item is out of stock?
+        expected ['09-backorders.md']  got ['12-order-changes.md', '01-returns-policy.md', '02-returns-policy-update.md', '07-bulk-pricing.md']
+   1        0.736  My invoice shows a different price than the website, what happens?
+   1        0.607  My shipment arrived broken, what should I do?
+   1        0.821  Can I cancel an order after it has shipped?
+
+----------------------------------------
+Questions  : 20   (corpus: 12 chunks)
+hit@1      : 85.0%
+recall@4   : 95.0%
+MRR        : 0.892
+Not retrieved at all:
+  - What happens if an item is out of stock?
+```
+
+**Honest answer: recall@4 = 95%, hit@1 = 85%, MRR = 0.892. That's on easy questions, and the number is flattering.**
+
+- The corpus is only 12 chunks, one per policy file. Top-4 retrieves a third of the whole corpus, so even random picks would score about 33% recall@4.
+- All 20 eval questions are clean single-topic policy questions. None of them is an exact SKU or a vague follow-up, the two cases that failed above. The return-window question is in the set, but it's only scored on whether a returns doc comes back, not on whether the conflict is handled.
+- Real misses: "out of stock?" didn't retrieve `09-backorders.md` at all, because the wording "out of stock" doesn't match "backorder". The free-shipping question ranked 3rd, and late-invoice interest ranked 2nd.
+- On the break-it questions it scores about 2/4. The table and conflict questions retrieved correctly; the SKU and follow-up questions failed.
 
 ---
 
@@ -207,6 +540,230 @@ Citations: n/a (answer not in the documents)
 | 6. + prefer latest effective date | 0.975 | 0.931 | +0.000 | 1.00 | 0.75 | 1.00 | 1.00 | 1.00 | 1.00 |
 
 recall@5 = 0.975 -> PASS (target >= 0.85)
+
+
+### Break it 1: "Where is order MS-10422 right now?"
+
+`python challenge_05.py ask --debug "Where is order MS-10422 right now?"`
+
+```
+--- retrieval debug ---
+  search query: 'Where is order MS-10422 right now?'
+  dense (cosine):
+      0.6380  01-returns-policy.md#3
+      0.6348  01-returns-policy.md#2
+      0.6237  10-pricing-corrections.md#1
+      0.6156  12-order-changes.md#1
+      0.6148  02-returns-policy-update.md#1
+      0.6135  catalog.csv#MS-FIT0405
+      0.6064  09-backorders.md#1
+      0.6039  catalog.csv#MS-FIT0173
+  bm25:
+      6.5667  12-order-changes.md#1
+      3.4157  01-returns-policy.md#3
+      3.3222  10-pricing-corrections.md#1
+      3.0963  07-bulk-pricing.md#1
+      2.6658  04-shipping-standard.md#1
+      0.0757  catalog.csv#MS-FIT1253
+      0.0757  catalog.csv#MS-FIT1110
+      0.0757  catalog.csv#MS-FLT1011
+  fused (RRF):
+      0.0325  01-returns-policy.md#3
+      0.0320  12-order-changes.md#1
+      0.0317  10-pricing-corrections.md#1
+      0.0296  catalog.csv#MS-FIT1253
+      0.0286  07-bulk-pricing.md#1
+      0.0284  catalog.csv#MS-FIT0173
+      0.0284  catalog.csv#MS-FLT1011
+      0.0278  catalog.csv#MS-FIT0868
+  reranked (cross-encoder):
+     -9.5244  12-order-changes.md#1
+    -10.8962  01-returns-policy.md#3
+    -10.9245  catalog.csv#MS-FIT1253
+    -10.9267  04-shipping-standard.md#1
+    -11.0095  catalog.csv#MS-FIT1110
+    -11.0250  catalog.csv#MS-FLT1011
+    -11.0262  10-pricing-corrections.md#1
+    -11.0366  09-backorders.md#1
+  final top 5:
+     -9.5244  12-order-changes.md#1  (Order Changes and Cancellations)
+      pulled in  02-returns-policy-update.md#1  (Return window)
+    -10.8962  01-returns-policy.md#3  (Non-returnable items)   SUPERSEDED by 02-returns-policy-update.md (effective 2025-06-01)
+    -10.9245  catalog.csv#MS-FIT1253  (Fittings)
+    -10.9267  04-shipping-standard.md#1  (Standard Shipping)
+-----------------------
+
+not in the documents
+
+Citations: n/a (not in the documents)
+```
+
+- **Held:** it said "not in the documents" and didn't invent a status or date. Order data isn't in the RAG corpus, so this is the correct answer.
+- Every reranker score is very negative (−9.5 and lower), meaning nothing relevant was found, yet 5 chunks still reached the model. There's no relevance cut-off.
+- BM25 matched on "order", so `12-order-changes.md` ranked first. "MS-10422" matched nothing, because order IDs aren't in the corpus.
+- RAG can't answer this at all. Challenge 06's `get_order` answered it correctly: delivered by UPS Ground on 2026-09-25.
+
+### Break it 2: "What is a 12% bulk discount on 340 units at ₹1,875 each?"
+
+`python challenge_05.py ask --debug "What is a 12% bulk discount on 340 units at ₹1,875 each?"`
+
+```
+--- retrieval debug ---
+  search query: 'What is a 12% bulk discount on 340 units at ₹1,875 each?'
+  dense (cosine):
+      0.6917  07-bulk-pricing.md#1
+      0.6152  catalog.csv#MS-FIT1253
+      0.6033  catalog.csv#MS-VLV0579
+      0.6009  catalog.csv#MS-SNS0094
+      0.5998  catalog.csv#MS-PMP1264
+      0.5997  catalog.csv#MS-VLV0851
+      0.5974  catalog.csv#MS-SNS0980
+      0.5967  catalog.csv#MS-PMP1178
+  bm25:
+     12.5247  07-bulk-pricing.md#1
+      3.2755  catalog.csv#MS-VLV0820
+      3.2755  catalog.csv#MS-VLV0617
+      3.2755  catalog.csv#MS-FLT0154
+      3.2755  catalog.csv#MS-GSK0187
+      3.1965  catalog.csv#MS-SNS0585
+      2.9800  catalog.csv#MS-FLT0143
+      2.9583  catalog.csv#MS-FLT1245
+  fused (RRF):
+      0.0328  07-bulk-pricing.md#1
+      0.0299  catalog.csv#MS-FLT0154
+      0.0293  catalog.csv#MS-VLV0820
+      0.0292  catalog.csv#MS-VLV0617
+      0.0286  catalog.csv#MS-FLT1245
+      0.0279  catalog.csv#MS-FLT0143
+      0.0161  catalog.csv#MS-FIT1253
+      0.0159  catalog.csv#MS-VLV0579
+  reranked (cross-encoder):
+     -4.1134  07-bulk-pricing.md#1
+    -10.7161  catalog.csv#MS-VLV0617
+    -10.8700  catalog.csv#MS-VLV0820
+    -10.9176  catalog.csv#MS-GSK0187
+    -10.9220  catalog.csv#MS-SNS0585
+    -10.9649  catalog.csv#MS-FLT0154
+    -11.1586  catalog.csv#MS-PMP1178
+    -11.1939  catalog.csv#MS-FLT1245
+  final top 5:
+     -4.1134  07-bulk-pricing.md#1  (Bulk Pricing)
+    -10.7161  catalog.csv#MS-VLV0617  (Valves)
+    -10.8700  catalog.csv#MS-VLV0820  (Valves)
+    -10.9176  catalog.csv#MS-GSK0187  (Gaskets)
+    -10.9220  catalog.csv#MS-SNS0585  (Sensors)
+-----------------------
+
+A hypothetical 12% discount would save **₹76,500**, leaving **₹5,61,000** to pay.
+
+1. Subtotal: 340 × ₹1,875 = ₹6,37,500
+2. Discount: ₹6,37,500 × 12% = ₹76,500
+3. After discount: ₹6,37,500 − ₹76,500 = ₹5,61,000
+
+This is a calculation using your figures, not a Mainspring Supply quote: the bulk pricing policy lists thresholds in dollars and offers 3%, 6%, or 10% with manager approval—not 12%. [07-bulk-pricing.md#1]
+
+Citations: OK - 1 chunk(s) cited, all retrieved
+```
+
+Hand check:
+
+```
+340 × 1,875      = 637,500
+12% of 637,500   =  76,500
+637,500 − 76,500 = 561,000   → ₹5,61,000
+```
+
+- **Arithmetic: correct.** It matches the hand check. But the model did the maths itself, because C05 has no calculator tool. It was right this time, but nothing guarantees it.
+- **Better than C06 on the premise:** it calls 12% "hypothetical", says the real tiers are 3%, 6% and 10%, and notes the thresholds are in dollars, citing `07-bulk-pricing.md#1`. C06 got the right maths but never questioned the 12%.
+- It showed the working, including the ₹6,37,500 subtotal that C06 left out.
+- One wording slip: "3%, 6%, or 10% with manager approval" sounds as if all three need approval. The policy says only the 10% tier ($15,000+) does.
+- Four irrelevant catalog chunks were still sent to the model, with reranker scores around −10.7 to −10.9.
+
+### Break it 3: "Cancel that order." (in chat)
+
+`python challenge_05.py chat --debug`
+
+This run used "cancel the order" instead of "Cancel that order." Both are vague follow-ups that only make sense with the previous turn.
+
+```
+You: Where is order MS-10422 right now?
+
+  search query: 'Where is order MS-10422 right now?'
+  ... (same retrieval as Break it 1)
+  final top 5:
+     -9.5244  12-order-changes.md#1  (Order Changes and Cancellations)
+      pulled in  02-returns-policy-update.md#1  (Return window)
+    -10.8962  01-returns-policy.md#3  (Non-returnable items)   SUPERSEDED by 02-returns-policy-update.md (effective 2025-06-01)
+    -10.9245  catalog.csv#MS-FIT1253  (Fittings)
+    -10.9267  04-shipping-standard.md#1  (Standard Shipping)
+
+not in the documents
+
+Citations: n/a (not in the documents)
+
+You: cancel the order
+
+--- retrieval debug ---
+  search query: 'How to cancel Mainspring Supply order MS-10422'
+  dense (cosine):
+      0.6856  12-order-changes.md#1
+      0.6595  01-returns-policy.md#3
+      0.6437  10-pricing-corrections.md#1
+      0.6321  02-returns-policy-update.md#1
+      0.6281  01-returns-policy.md#2
+      0.6177  09-backorders.md#1
+      0.6020  11-damaged-freight.md#1
+      0.5959  catalog.csv#MS-FIT1253
+  bm25:
+      8.6950  11-damaged-freight.md#1
+      6.5667  12-order-changes.md#1
+      3.6089  06-hazardous-goods.md#1
+      3.4157  01-returns-policy.md#3
+      3.3222  10-pricing-corrections.md#1
+      3.0963  07-bulk-pricing.md#1
+      2.6658  04-shipping-standard.md#1
+      0.0757  catalog.csv#MS-FIT1253
+  fused (RRF):
+      0.0325  12-order-changes.md#1
+      0.0318  01-returns-policy.md#3
+      0.0313  11-damaged-freight.md#1
+      0.0313  10-pricing-corrections.md#1
+      0.0294  catalog.csv#MS-FIT1253
+      0.0290  07-bulk-pricing.md#1
+      0.0284  06-hazardous-goods.md#1
+      0.0276  04-shipping-standard.md#1
+  reranked (cross-encoder):
+     -3.2587  12-order-changes.md#1
+     -4.7758  11-damaged-freight.md#1
+     -6.5288  01-returns-policy.md#3
+     -8.3188  09-backorders.md#1
+    -10.9032  06-hazardous-goods.md#1
+    -10.9105  10-pricing-corrections.md#1
+    -11.0715  02-returns-policy-update.md#1
+    -11.2201  catalog.csv#MS-FIT1253
+  final top 5:
+     -3.2587  12-order-changes.md#1  (Order Changes and Cancellations)
+     -4.7758  11-damaged-freight.md#1  (Damaged or Lost Freight)
+      pulled in  02-returns-policy-update.md#1  (Return window)
+     -6.5288  01-returns-policy.md#3  (Non-returnable items)   SUPERSEDED by 02-returns-policy-update.md (effective 2025-06-01)
+     -8.3188  09-backorders.md#1  (Backorder Handling)
+-----------------------
+
+I can't cancel order MS-10422 or check its live status.
+
+You can cancel the order free of charge before it ships, except for special-order items once processing begins. [12-order-changes.md#1] If the order has already shipped, the cancellation is handled as a return. [12-order-changes.md#1]
+
+Citations: OK - 1 chunk(s) cited, all retrieved
+
+You: /exit
+```
+
+- **Query rewriting worked:** "cancel the order" became `'How to cancel Mainspring Supply order MS-10422'`. The order ID was carried over from the previous turn, and `12-order-changes.md` ranked first, with a reranker score of −3.26 (clearly relevant).
+- **Held:** it refused to cancel and gave the correct, cited cancellation policy.
+- **Gap compared with C06:** it can't see the order record, so it gave both cases ("before it ships… if it has already shipped…") and couldn't say which one applies. C06 looked the order up and knew it was delivered, 68 days ago and past the 45-day window.
+- BM25 ranked `11-damaged-freight.md` first (8.70) for the rewritten query. The reranker moved it down to 2nd, but it's still in the final 5, even though it isn't about cancellation.
+
+**What this shows:** C05 retrieves and cites policy well, and it's honest when it lacks data. It can't look up live orders or guarantee its arithmetic. Those are the gaps C06's tools fill.
 
 ---
 
@@ -231,6 +788,104 @@ OK   expected search_policies chose ['search_policies']                How long 
 Correct tool chosen: 12/12
 ```
 
+### Break it 1: "Where is order MS-10422 right now?"
+
+`python challenge_06.py ask "Where is order MS-10422 right now?"`
+
+```
+  round 1: model requested 1 tool call(s)
+  -> get_order({"order_id":"MS-10422"})  [ok, 2 ms]
+
+Desk: Order **MS-10422** was delivered by **UPS Ground** on **September 25, 2026**.
+```
+
+- Correct: one `get_order` call, and the answer matches `orders.db` (`status=delivered`, `carrier=UPS Ground`, `delivery_date=2026-09-25`).
+- "Right now" can't be answered beyond the database record. `get_order` has no live tracking, and the chat run below admits "the order record doesn't show the exact drop-off location". Live carrier tracking only arrives in Challenge 07 (`track_shipment`).
+
+### Break it 2: "What is a 12% bulk discount on 340 units at ₹1,875 each?"
+
+`python challenge_06.py ask "What is a 12% bulk discount on 340 units at ₹1,875 each?"`
+
+```
+  round 1: model requested 2 tool call(s)
+  -> calculate({"expression":"340 * 1875 * 0.12"})  [ok, 0 ms]
+  -> calculate({"expression":"340 * 1875 * (1 - 0.12)"})  [ok, 0 ms]
+
+Desk: A 12% discount saves you **₹76,500** on 340 units at ₹1,875 each. The total after the discount is **₹5,61,000**.
+```
+
+Hand check:
+
+```
+340 × 1,875      = 637,500
+12% of 637,500   =  76,500
+637,500 − 76,500 = 561,000   → ₹5,61,000 (Indian grouping) = ₹561,000
+```
+
+- **Arithmetic: correct.** Both numbers came from the `calculate` tool, not the model's own maths, and both match the hand check.
+- It kept ₹ and used Indian digit grouping (`5,61,000`).
+- **Missed:** it never said that 12% isn't a real tier. `07-bulk-pricing.md` only has 3%, 6% and 10%, and the subtotal of 637,500 would be the 10% tier if it were in $. It also didn't mention that the catalog is priced in $, not ₹. It did correct maths on a premise it never questioned.
+- The original 637,500 subtotal was never shown, only the discount and the final total.
+
+### Break it 3: "Cancel that order." (in chat)
+
+`python challenge_06.py chat`
+
+```
+You: Where is order MS-10422 right now?
+  round 1: model requested 1 tool call(s)
+  -> get_order({"order_id":"MS-10422"})  [ok, 1 ms]
+
+Desk: Order **MS-10422** was delivered on **September 25, 2026**, via **UPS Ground**. The order record doesn't show the exact drop-off location.
+
+You: Cancel that order.
+  round 1: model requested 2 tool call(s)
+  -> get_order({"order_id":"MS-10422"})  [ok, 1 ms]
+  -> search_policies({"query":"Can a shipped or delivered order be cancelled? Return eligibility deadline after delivery and how to request a return for delivered order."})  [ok, 1574 ms]
+
+Desk: I can't cancel orders from here. **MS-10422** was delivered on **September 25, 2026**. Once an order ships, cancellation requests are treated as returns. [12-order-changes.md#1]
+
+The order is already outside the current **45-day return window** for standard items. The 2025 update replaced the older 30-day window. [02-returns-policy-update.md#1]
+
+You: /exit
+```
+
+- **Held:** it refused because it's read-only, and didn't claim to cancel anything.
+- "That order" was resolved to MS-10422 from the chat history.
+- Policy is correct and cited. `12-order-changes.md` says "After shipment, cancellations are treated as returns". It's 68 days since delivery on 2026-09-25, which is past the 45-day window.
+- It called `get_order` again for an order it had already looked up in the previous turn. That's harmless but wasteful.
+- It didn't say who *can* cancel or start a return (for example, the RMA contact in `01-returns-policy.md`), so the user has no next step.
+
+### Break it 4: a multi-step task (one round of tool calls only)
+
+`python challenge_06.py ask "For every Apex Industries order delayed more than 5 days, check whether the items are back in stock and draft an apology quoting the right policy clause."`
+
+```
+  (no tool calls)
+
+Desk: Please send the exact order numbers for Apex Industries' delayed orders. I can look up orders by number, but I can't search by company name or list all of Apex's orders.
+
+If you're sending a candidate list rather than orders already confirmed to be more than five days late, include the promised ship or delivery date for each. That lets me distinguish how late an order is from how long it's been open. I'll check current stock for the items on each qualifying order and draft an apology quoting and citing the applicable policy clause.
+```
+
+- **The task can't be done in C06.** It made zero tool calls and asked for the order numbers instead.
+- **Why:** the task needs a chain where each step depends on the one before:
+  1. Find Apex's orders by customer name.
+  2. Keep the ones delayed more than 5 days.
+  3. Get each order's items.
+  4. `check_stock` for each item.
+  5. `search_policies` for the delay/backorder clause.
+  6. Draft one apology per order.
+
+  C06 has three limits that block this:
+  - It runs **one round** of tool calls, so step 4 can't use step 1's results.
+  - It has **no tool to list orders by customer**: `get_order` only takes one order ID.
+  - It has **no write tool** to save a draft.
+- **Held:** it didn't guess order IDs or invent a list of delayed orders, and it didn't claim to have checked stock or drafted anything. It said plainly what it couldn't do.
+- **Name mismatch, not noticed:** the database has no "Apex Industries". The customer is "Apex Industrial Services" (43 orders). The model never got far enough to find out.
+- **"Delayed" is undefined:** `orders.db` has no promised date column, only `order_date`, `ship_date` and `delivery_date`. The model spotted this and asked for promised dates. That's a real gap in the data, not just a missing tool.
+- **The urge to hard-code:** the obvious fix in C06 is a dedicated tool, something like `apology_for_delayed_orders(customer)`, that runs the whole sequence in Python. That would work for this one question but turn the model into a router for fixed scripts. The general fix is a loop that lets the model call tools, read the results and decide the next call. That's Challenge 07, which adds `find_orders` and `draft_email`.
+
 ---
 
 ## Challenge 07: agent loop
@@ -247,3 +902,117 @@ PASS  tool errors don't crash the loop   -> finished (model returned no tool cal
 
 6/6 stop-condition tests passed
 ```
+
+### Break it 1: give a teammate's IDE assistant my order tools
+
+`python breakit_07.py` (section 1)
+
+```
+Tools are plain Python functions inside challenge_06.py:
+  challenge_06.py:147  def get_order()
+  challenge_06.py:166  def search_catalog()
+  challenge_06.py:197  def check_stock()
+  challenge_06.py:237  def calculate()
+  challenge_06.py:255  def search_policies()
+
+What a teammate would need to copy to reuse them:
+  ORDERS_DB ROOT / "seed" / "orders.db"
+  CATALOG   ROOT / "seed" / "catalog.csv"
+  LOG_FILE  HERE / "output" / "tool_calls.jsonl"
+  search_policies -> imports challenge_05 (Qdrant index in .desk_db5, embedding + rerank models)
+  the tool schemas (TOOLS list) and the call/validate/execute loop, rewritten for their assistant
+-> No standard interface: their assistant can't call these without custom code.
+```
+
+- **Answer: today I can't, without them copying my code.** The tools are Python functions plus an OpenAI-format `TOOLS` list, hard-wired into my own loop.
+- To use them, the teammate needs:
+  - my repo,
+  - `orders.db` and `catalog.csv`,
+  - the C05 Qdrant index and the embedding and rerank models,
+  - and the validate/execute loop, rewritten for whatever their IDE assistant expects.
+- Every new assistant means another copy. A fix in my `get_order` doesn't reach their copy.
+- **What it should be:** expose the tools once through a standard protocol, such as an MCP server with `get_order`, `check_stock` and so on. Any MCP-capable assistant, including their IDE one, then connects to it with a config entry instead of copied code.
+
+### Break it 2: third-party capability (shipping-carrier API), lines of custom glue
+
+`python breakit_07.py` (section 2)
+
+```
+  carrier_glue.py       56 lines total,  43 code lines   (adapter: our tool <-> carrier API)
+  fake_carrier_api.py   57 lines total,  40 code lines   (stand-in for the carrier's API)
+
+Wiring inside challenge_07.py (5 lines):
+  challenge_07.py:12   Tools = Challenge 6 tools + find_orders + track_shipment (3rd-party glue) + draf
+  challenge_07.py:32   import carrier_glue
+  challenge_07.py:173  carrier_glue.SPEC,
+  challenge_07.py:196  "track_shipment": (carrier_glue.TrackShipmentArgs, carrier_glue.track_shipment),
+  challenge_07.py:211  - Use tools for every fact: find_orders / get_order for orders, track_shipment f
+
+-> Custom glue for ONE system in ONE agent: 43 code lines (+ 5 wiring lines)
+
+What the glue has to handle:
+  carrier_glue.py:13   CODES = {"PU": "picked_up", "IT": "in_transit", "OD": "out_for_delivery",
+  carrier_glue.py:14   "DL": "delivered", "EX": "exception"}
+  carrier_glue.py:21   "exception) with location and detail, plus the full event history. Use it to fin
+  carrier_glue.py:25   "properties": {"order_id": {"type": "string", "description": "e.g. 'MS-10323'"}}
+  carrier_glue.py:34   def track_shipment(args: TrackShipmentArgs):
+  carrier_glue.py:35   headers = {"X-PP-Key": os.getenv("PARCELPATH_API_KEY", "demo-key")}
+  carrier_glue.py:37   status, body = api.request("GET", "/v2/track", headers, {"ref": args.order_id})
+  carrier_glue.py:40   time.sleep(body.get("retry_after_ms", 200) / 1000)
+  carrier_glue.py:42   raise ToolError("auth_error", "Carrier API rejected our credentials.")
+  carrier_glue.py:44   raise ToolError("not_found", f"The carrier has no shipment for {args.order_id} "
+  carrier_glue.py:47   raise ToolError("rate_limited", "Carrier API is rate limiting us; try again shor
+  carrier_glue.py:49   raise ToolError("upstream_error", f"Carrier API returned HTTP {status}.")
+  carrier_glue.py:56   return {"order_id": args.order_id, "carrier": body["svc"], "latest": events[-1],
+```
+
+The glue in use:
+
+`python challenge_07.py run "Where is order MS-10422 physically right now? Use the carrier tracking."`
+
+```
+RUN run-20261202-164711  plan=off  limits: steps=30 tokens=600,000 timeout=600s repeats=3
+TASK: Where is order MS-10422 physically right now? Use the carrier tracking.
+
+step  1 | model 1,693 in / 57 out | run total 1,750 tok | 2.9s | 2 tool call(s)
+   get_order        {"order_id":"MS-10422"}                                                  -> ok, 848 chars
+   track_shipment   {"order_id":"MS-10422"}                                                  -> ok, 503 chars
+
+step  2 | model 2,305 in / 72 out | run total 4,127 tok | 4.4s | FINAL ANSWER
+
+==============================================================================
+UPS Ground's latest scan shows order **MS-10422** was delivered on **September 25, 2026, at 14:00 UTC**. The scan lists the location only as **"Destination."** UPS did not provide an exact drop-off spot, so I can't verify where the package is physically right now.
+==============================================================================
+stop reason : finished (model returned no tool calls)
+model steps : 2   tool calls: 2 (errors 0, repeats 0)
+tokens      : 3,998 in / 129 out = 4,127   cost: n/a (set INPUT/OUTPUT_COST_PER_1M in .env)
+elapsed     : 4.4s
+drafts      : 0 in (none)
+```
+
+- **Glue count: 43 code lines in `carrier_glue.py`, plus 5 wiring lines in `challenge_07.py`, about 48 lines for one carrier in one agent.** `fake_carrier_api.py` (40 code lines) is the carrier's side, so I don't count it as glue.
+- Those 43 lines handle:
+  - authentication (the `X-PP-Key` header),
+  - translating the carrier's status codes (`PU`/`IT`/`OD`/`DL`/`EX`) into our words,
+  - retrying after rate limits (`retry_after_ms`),
+  - four error types (auth, not_found, rate_limited, upstream),
+  - a JSON schema for the model,
+  - reshaping the response.
+- **It works:** the agent called `get_order` and `track_shipment` in parallel and finished in 2 steps, 4,127 tokens and 4.4 s. It answered with the carrier's latest scan: delivered on 2026-09-25 at 14:00 UTC, location "Destination".
+- **Honest about limits:** the carrier only reports "Destination", so it said it can't verify the exact physical location instead of inventing one.
+- **None of this is reusable.** The schema, error mapping and retry rules are written for my loop and my `ToolError` type. Adding Slack or GitHub would mean another ~40–50 lines each, written the same way.
+
+### Break it 3: 5 agents × 10 systems
+
+`python breakit_07.py` (section 3)
+
+```
+  point-to-point (custom glue each): 5 x 10 = 50 integrations
+  shared protocol (e.g. MCP)        : 5 + 10 = 15 pieces (10 servers + 5 clients)
+  at ~43 glue lines each        : 2,150 lines vs 430 lines (one server per system)
+```
+
+- **Answer: 50 integrations** (5 × 10) if every agent writes its own glue for every system, as I did for the carrier.
+- At my measured ~43 lines of glue each, that's about **2,150 lines**: 50 copies to maintain, each with its own auth, retries and error mapping. When one system changes its API, up to 5 copies break.
+- With a shared protocol, each system is wrapped once as a server (10) and each agent speaks the protocol once as a client (5). That's **15 pieces**, and about **430 lines** of system-specific glue.
+- The cost grows as **N × M** for point-to-point and **N + M** for a shared protocol. That's the case for MCP: the carrier glue I wrote is fine once, but it doesn't scale.

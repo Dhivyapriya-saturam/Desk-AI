@@ -1,0 +1,64 @@
+[
+    {
+        "email_id": "email_01",
+        "sender": "ap@northgate.example",
+        "subject": "Where is MS-10277?",
+        "order_id": "MS-10277",
+        "request_type": "order_status",
+        "requested_information": "Status of order MS-10277",
+        "sku": null,
+        "quantity": null
+    },
+    {
+        "email_id": "email_02",
+        "sender": "ap@northgate.example",
+        "subject": "Where is MS-10158?",
+        "order_id": "MS-10158",
+        "request_type": "order_status",
+        "requested_information": "Status of order MS-10158",
+        "sku": null,
+        "quantity": null
+    },
+    {
+        "email_id": "email_03",
+        "sender": "ap@northgate.example",
+        "subject": "Where is MS-10406?",
+        "order_id": "MS-10406",
+        "request_type": "order_status",
+        "requested_information": "Status of order MS-10406",
+        "sku": null,
+        "quantity": null
+    },
+    {
+        "email_id": "email_04",
+        "sender": "buyer@harborplumbing.example",
+        "subject": "Order request",
+        "order_id": null,
+        "request_type": "place_order",
+        "requested_information": null,
+        "sku": [
+            "MS-FIT1076",
+            "MS-VLV0780"
+        ],
+        "quantity": [
+            20,
+            2
+        ]
+    },
+    {
+        "email_id": "email_05",
+        "sender": "buyer@harborplumbing.example",
+        "subject": "Order request",
+        "order_id": null,
+        "request_type": "place_order",
+        "requested_information": null,
+        "sku": [
+            "MS-VLV1232",
+            "MS-FLT0988"
+        ],
+        "quantity": [
+            5,
+            4
+        ]
+    }
+]
