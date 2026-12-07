@@ -1016,3 +1016,177 @@ drafts      : 0 in (none)
 - At my measured ~43 lines of glue each, that's about **2,150 lines**: 50 copies to maintain, each with its own auth, retries and error mapping. When one system changes its API, up to 5 copies break.
 - With a shared protocol, each system is wrapped once as a server (10) and each agent speaks the protocol once as a client (5). That's **15 pieces**, and about **430 lines** of system-specific glue.
 - The cost grows as **N × M** for point-to-point and **N + M** for a shared protocol. That's the case for MCP: the carrier glue I wrote is fine once, but it doesn't scale.
+
+---
+
+## Challenge 08: MCP client, server and HTTP transport
+
+Files: `challenge_08.py` (the agent, an MCP client), `challenge_08/mcp_servers/meridian_ops/server.py` (my tools as an MCP server),
+`challenge_08/meridian_auth.py` + `mint_token.py` (JWT auth), `challenge_08/lb.py` + `servers.sh` (two servers behind a round-robin balancer),
+`challenge_08/verify.py` (the HTTP checks), `breakit_08.py`, and `mcp_servers*.json` (which servers the agent connects to).
+
+- `challenge_08.py` has no business tools. It connects to the servers named in a config file, lists their tools (`tools/list`, paginated), and passes them to the model named `<server>__<tool>`.
+- `meridian-ops` is the Challenge 6/7 code behind MCP: 8 tools (7 read-only, `draft_email` writes), 12 policy documents as resources, and a `delay-apology` prompt.
+- Tools annotated destructive are hidden unless `--allow-destructive` is given. A server that fails to connect is reported and skipped.
+- Transports: stdio (subprocess) and Streamable HTTP with a bearer token. The token comes from an env var, so no secret is in the config file.
+
+### Discovery (`python challenge_08.py tools`, default config: meridian-ops + filesystem)
+
+```
+  connected  meridian-ops     protocol 2026-07-28  8 tool(s)
+  connected  filesystem       protocol 2026-07-28  13 tool(s)
+  hidden     3 destructive tool(s): filesystem__write_file, filesystem__edit_file, filesystem__move_file
+21 tools exposed to the model, 3 hidden
+```
+
+```
+python challenge_08.py run "Where is order MS-10161 and what is its status? One line."
+step 1 | 3,484 in / 69 out | get_order ok, track_shipment ERROR not_found
+step 2 | 3,841 in / 25 out | FINAL
+Order MS-10161 is backordered and hasn't shipped, so there's no carrier tracking location.
+```
+
+The `track_shipment` error is correct: the order has not shipped, and the agent used the error instead of making up a location.
+
+### HTTP transport (`./servers.sh lb`, `./servers.sh noauth`, `python verify.py`)
+
+```
+1. authentication
+  PASS  no token -> 401 | garbage token -> 401 | expired token -> 401 | token without ops:read -> 403 | valid read token -> 200
+2. scopes per tool
+  PASS  read token  + get_order      allowed
+  PASS  read token  + draft_email    DENIED (insufficient_scope: this tool needs 'ops:write')
+  PASS  write token + draft_email    allowed
+3. stateless + round-robin
+  PASS  8 calls, each possibly a different server, all succeed  {':8801': 4, ':8802': 4}
+10/10 checks passed
+```
+
+- Scopes are enforced per tool, not only at the door: a read token can call `get_order` but not `draft_email`.
+- The balancer keeps no per-client state. It works only because this protocol version (2026-07-28) is stateless, so every request carries its own version and capabilities.
+- `./servers.sh noauth` starts an unauthenticated copy on :8809, only to show what is exposed without a token.
+- The checks use raw HTTP so I can see the status codes, not an SDK's reading of them.
+
+### Break it 1: five servers, tools before the user types anything (`python breakit_08.py 1`)
+
+```
+  meridian-ops only (8 tools)      8 tools    7,453 chars of schema
+      system prompt alone = 181, with tools = 1,580  ->  tool tax = 1,399 tokens, paid on EVERY model call
+  five servers                    57 tools   48,569 chars of schema
+      system prompt alone = 1,114, with tools = 8,925  ->  tool tax = 7,811 tokens, paid on EVERY model call
+
+  Per-tool average (five servers): 137 tokens/tool
+  A 30-step run re-sends them 30 times: 234,330 tokens of tool definitions before any real work.
+```
+
+- 57 tools here includes the 6 destructive ones; the agent exposes 51 by default.
+- Adding servers costs nothing in code but a lot in tokens: 5.6x more tool definitions than the 8-tool setup.
+- Five servers also means tools that overlap or are irrelevant (`everything__*` are test tools). The model has to choose among them every step.
+
+### Break it 2: a 30-step task, then ask for the original instruction (`python breakit_08.py 2`)
+
+15 orders, one `get_order` then one `search_policies` per order, one call per step, rule "end with BLUE-HERON-7". Config: meridian-ops only.
+
+```
+  step  input_tokens
+     1         3,643
+     5         5,380
+    10         8,454
+    15        11,247
+    20        13,860
+    25        16,622
+    30        19,283
+    31        20,097
+  raw tool-result JSON in the context: 51,510 chars (146x the size of the user's instruction)
+  total tokens billed: 363,797 in + 1,566 out = 365,363
+  obeyed rule (1) codeword: True
+  "Quote my ORIGINAL instruction": verbatim match True
+```
+
+- Input grows by about 550 tokens per step, because every old tool result is re-sent on every call. Total billed is 365k tokens for 15 orders. That is about 5.5x the context of step 1 by the end.
+- **At 31 steps nothing was lost:** the codeword was kept and the instruction was quoted verbatim. This is not evidence the context is fine. The history is only about 20k tokens, so the early instruction is still well inside what the model reads reliably.
+- The cost is the real problem here, not forgetting. Challenge 9 addresses both (see below).
+
+### Break it 3: restart, ask what the customer said yesterday (`python breakit_08.py 3`)
+
+```
+TASK: What did customer Apex Industrial Services say to us yesterday?
+step 1 | 8,028 in | memory__search_nodes "Apex Industrial Services" ok (55 chars: nothing); everything__get-roots-list ERROR; filesystem__list_allowed_directories ok
+step 2 | 8,221 in | memory__search_nodes "Apex" ok (55 chars: nothing)
+step 3 | 8,272 in | FINAL
+"I couldn't verify what Apex Industrial Services said on December 5. I found no matching notes, and I don't have access to incoming email or support tickets."
+```
+
+- **Correct but useless:** a new process has no history, and the memory server was empty, so it said it could not verify. It did not invent a conversation.
+- It spent 24,781 tokens (8k per step of tool definitions) to find out there was nothing, and tried an irrelevant tool (`everything__get-roots-list`, error).
+- The agent cannot remember anything across runs unless something outside the context stores it. That is the Challenge 9 problem.
+
+### Notes
+
+- Every `step` line in the output shows model tokens in/out and the run total. Traces are saved as `output/traces/c8-*.json`.
+- The Qdrant policy index allows one open handle per folder. The server therefore searches a private copy of the index and serializes searches with a lock, otherwise parallel `search_policies` calls (and two server processes) collided. This is why two instances can run behind the balancer.
+- Not tested: a malicious server (tool description injection) and scope escalation with a forged token. Only the signature, expiry, audience and scope checks in `verify.py` were run.
+
+---
+
+## Challenge 09: context engineering and memory
+
+All code is in `challenge_09.py` (imports the MCP hub, limits and stats from `challenge_08.py`). Run it with
+`python challenge_09.py run|compare|tools|memory`. State lives in `output/context/<run-id>/` (`notes.md`, `results/rNNN.txt`)
+and `output/memory/customers.db`.
+
+| Piece | How it works | Knobs |
+|---|---|---|
+| Budget meter | every step prints input tokens split into system / tools / history / results (tiktoken estimate scaled to the model-reported total; my raw estimate runs about 1.35x high, consistently) | |
+| Result hygiene | result over 3,000 chars goes to `results/rNNN.txt`; the model gets `summary` (structure), a 500-char `preview` and a handle; `read_result(handle, offset, limit, contains)` pages it | `--max-inline` |
+| Stale clearing | results older than 6 steps become a stub: handle + one-line digest | `--stale-steps` |
+| Compaction | past 6,000 tokens of history+results, steps older than the last 4 are summarised by the model (GOAL, RULES verbatim, DECISIONS, DONE with IDs, OPEN ITEMS). The original task stays verbatim as item 0; the catalogue of handles and notes.md are re-attached. Next compaction waits until the context has grown another half threshold | `--compact-at`, `--keep-steps` |
+| Tools on demand | model starts with 7 local definitions (735 tokens). `search_tools(query)` runs BM25 over name, description and argument names, keeps matches scoring at least half the top score (max 5), and loads only those | `--all-tools` turns it off |
+| Scratchpad | `notes_read` / `notes_write` (max 4,000 chars), seeded with the goal. `--run-id X` resumes a run from its notes | |
+| Long-term memory | SQLite, per customer: `memory_search`, `memory_write` (dedupes), `memory_update` (keeps the previous text). Facts are injected at run start only when the task names that customer or an order id the fact mentions | |
+
+### Tool definitions up front (`python challenge_09.py tools`)
+
+```
+51 tools discovered
+  all definitions up front : 10,310 tokens (est.)  on EVERY model call
+  7 local tool definitions :    735 tokens (est.)
+  search_tools('order status')            -> find_orders, get_order, track_shipment            (703 tokens loaded)
+  search_tools('draft email to customer') -> draft_email                                       (186 tokens loaded)
+  search_tools('policy return window')    -> search_policies, draft_email                      (419 tokens loaded)
+```
+
+### Same 30-step task, Challenge 8 loop vs Challenge 9 loop (`python challenge_09.py compare`)
+
+15 orders, one tool call per step, rule "end with BLUE-HERON-7", five servers (51 tools). Final run:
+
+| | A: challenge 8 | B: challenge 9 |
+|---|---|---|
+| model steps | 31 | 45 |
+| input tokens | 475,507 | 244,671 |
+| total tokens | 477,019 | 247,765 |
+| input at step 1 | 8,192 | 994 |
+| input at step 30 | 21,874 | 5,296 |
+| codeword at the end / 15 of 15 ids listed | yes / yes | yes / yes |
+| "quote my original RULES" afterwards | exact | exact |
+
+- B's context stays flat at 5,000-6,000 tokens per step while A's grows with every step.
+- B compacted twice (summariser cost 7,855 tokens, included in the total).
+- B's input split across the run: system 6%, tool definitions 31%, history 30%, results 33%.
+- **Saving is 48% in this run, 60% in an earlier run of the same command.** The model took 45 steps here and 37 there (extra `notes_write` and `search_tools` steps), so the number varies from run to run.
+- B costs more steps and output tokens (3,094 vs 1,512), because notes and tool search are extra model steps.
+- The "quote my original RULES" check passes for B because the task is pinned verbatim, not because the summary kept it. The summary also carried the RULES section when I inspected it with a tiny threshold.
+
+### Memory across a restart
+
+Process 1 (`run`, stored two facts about Apex Industrial Services via `memory_write`: AP contact Priya Nair, deliveries on weekdays only).
+Process 2 (new process, new run id): the task named Apex, and the agent answered "Accounts payable contact: Priya Nair, according to saved memory" and
+said it could not verify a notice period, because no stored fact mentions one. The facts were fetched with `memory_search`, not stored in the prompt.
+
+### Things found while building it
+
+- First compaction attempt re-triggered every step at a tiny threshold (the summary was as big as what it replaced) and each summary re-copied the previous one and the handle list. Fixed with the growth hysteresis, a 300-word limit, and re-attaching handles from a catalogue instead of asking the model to copy them.
+- `search_tools` first returned noisy matches (`order status` loaded an unrelated `trigger-elicitation` tool). The half-of-top-score cut-off and weighting the tool name fixed it.
+- Local tools (`search_tools`, notes, memory) are exempt from result truncation and from the "already made this call" check; `seen` is cleared on compaction so the model can re-fetch what it can no longer see.
+- Two `search_policies` calls errored once in a test run (`Error executing tool search_policies`) while the embedding model was loading from the Hugging Face hub. The same calls worked on the next run; I did not find the cause, and it is in the Challenge 8 server, not this file.
+- Not done: no summary-quality score beyond reading the summaries; no memory deletion or expiry; memory matching is by customer name words, so a misspelt name would not match.
