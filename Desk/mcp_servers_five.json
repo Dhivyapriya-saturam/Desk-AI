@@ -1,0 +1,42 @@
+{
+  "mcpServers": {
+    "meridian-ops": {
+      "command": "../.venv/bin/python",
+      "args": [
+        "challenge_08/mcp_servers/meridian_ops/server.py"
+      ],
+      "cwd": "/home/dhivya/challenges/Desk"
+    },
+    "filesystem": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem@2.4.2",
+        "/home/dhivya/challenges/Desk/outbox"
+      ]
+    },
+    "memory": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-memory@2.2.3"
+      ],
+      "env": {
+        "MEMORY_FILE_PATH": "/home/dhivya/challenges/Desk/output/memory.jsonl"
+      }
+    },
+    "everything": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-everything@2.4.1"
+      ]
+    },
+    "fetch": {
+      "command": "uvx",
+      "args": [
+        "mcp-server-fetch"
+      ]
+    }
+  }
+}

@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Run Desk with the project venv, from any directory:  ./desk ingest | ask | chat | eval
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+exec "$HERE/../.venv/bin/python" "$HERE/challenge_04.py" "$@"

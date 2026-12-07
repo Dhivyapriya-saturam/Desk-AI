@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "meridian-ops": {
+      "url": "http://127.0.0.1:8800/mcp",
+      "headers": { "Authorization": "Bearer ${MERIDIAN_TOKEN}" }
+    }
+  }
+}

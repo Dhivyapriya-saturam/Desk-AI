@@ -16,3 +16,8 @@ Desk/output/
 Desk/outbox/
 Desk/sessions/
 Desk/extracted_emails.json
+
+# challenge 8: runtime state and secrets
+Desk/challenge_08/.run/
+Desk/challenge_08/.jwt_secret
+Desk/output/memory.jsonl

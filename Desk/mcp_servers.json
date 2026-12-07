@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "meridian-ops": {
+      "command": "../.venv/bin/python",
+      "args": ["challenge_08/mcp_servers/meridian_ops/server.py"],
+      "cwd": "/home/dhivya/challenges/Desk"
+    },
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem@2.4.2", "/home/dhivya/challenges/Desk/outbox"]
+    }
+  }
+}
