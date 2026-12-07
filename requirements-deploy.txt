@@ -1,0 +1,13 @@
+# Pinned runtime deps for the Challenge 9 container (versions taken from the working local .venv)
+openai==3.60.0
+python-dotenv==1.2.4
+jsonschema==4.26.0
+tiktoken==0.14.0
+fastembed==0.9.1
+numpy==2.5.5
+qdrant-client==1.20.0
+mcp==2.3.0
+pydantic==2.14.4
+PyJWT==2.15.1
+uvicorn==0.55.0
+fastapi==0.165.2

@@ -1,0 +1,23 @@
+{
+  "mcpServers": {
+    "meridian-ops": {
+      "command": "python",
+      "args": ["challenge_08/mcp_servers/meridian_ops/server.py"],
+      "cwd": "/app/Desk"
+    },
+    "filesystem": {
+      "command": "mcp-server-filesystem",
+      "args": ["/app/Desk/outbox"]
+    },
+    "memory": {
+      "command": "mcp-server-memory",
+      "env": { "MEMORY_FILE_PATH": "/app/Desk/output/memory.jsonl" }
+    },
+    "everything": {
+      "command": "mcp-server-everything"
+    },
+    "fetch": {
+      "command": "mcp-server-fetch"
+    }
+  }
+}

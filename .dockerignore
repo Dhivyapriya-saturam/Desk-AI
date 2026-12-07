@@ -1,0 +1,16 @@
+# never ship secrets or local state into the image
+.env
+**/.env
+.git
+.venv
+.vscode
+**/__pycache__
+**/*.pyc
+Desk/.desk_db
+Desk/.desk_db5
+Desk/output
+Desk/outbox
+Desk/sessions
+Desk/extracted_*.json
+Desk/challenge_08/.run
+Desk/challenge_08/.jwt_secret
